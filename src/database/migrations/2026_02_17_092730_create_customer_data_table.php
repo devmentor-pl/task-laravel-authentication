@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('date_sold');
             $table->date('date_delivered');
             $table->string('product_name');
-            $table->decimal('price', 8, 2);
+            $table->bigInteger('price');
             $table->integer('vat');
             $table->string('invoice_uuid');
             $table->integer('version');

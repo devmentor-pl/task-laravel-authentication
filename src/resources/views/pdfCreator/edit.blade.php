@@ -59,7 +59,7 @@
                 <div class="col-md-4">
                     <label class="form-label fw-bold small uppercase text-muted">Cena Netto</label>
                     <div class="input-group">
-                        <input type="number" name="price" id="netto_input" class="form-control" step="0.01" value="{{ $invoice->price }}" required>
+                        <input type="number" name="price" id="netto_input" class="form-control" step="0.01" value="{{ number_format($invoice->price / 100, 2, '.', '') }}" required>
                         <span class="input-group-text">PLN</span>
                     </div>
                 </div>

@@ -8,6 +8,7 @@ use App\Models\CustomerData;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Money\Money;
 
 class PdfController extends Controller
 {
@@ -36,7 +37,10 @@ class PdfController extends Controller
             'price' => ['required', 'numeric'],
             'vat' => ['required', 'numeric'],
         ]);
+        
+        $priceInGrosze = (int) round($validated['price'] * 100);
 
+        $validated['price'] = $priceInGrosze;
         $validated['user_id'] = auth()->id();
         $validated['invoice_uuid'] = (string) str()->uuid();
         $validated['version']      = 1;
@@ -66,12 +70,24 @@ class PdfController extends Controller
 
         $userData = ['name' => 'Twoja Firma'];
 
+        // 1. Obliczamy Netto
+        $netto = Money::PLN((int)$customer_data->price);
+
+        // 2. Obliczamy samą wartość
+        $multiplier = (string)($customer_data->vat / 100);
+
+        $vatValue = $netto->multiply($multiplier);
+        // 3. Obliczamy Brutto
+        $brutto = $netto->add($vatValue);
+
         if (!Storage::disk('public')->exists($fileName)) {
             $data = [
                 'invoice'  => $customer_data,
-                'userData' => $userData
+                'userData' => $userData,
+                'netto'    => $netto,
+                'vatValue' => $vatValue,
+                'brutto'   => $brutto,
             ];
-
             $pdf = Pdf::loadView('pdfCreator.faktura', $data);
             $content = $pdf->output();
 
@@ -115,6 +131,7 @@ class PdfController extends Controller
         $newData = $validated;
         $newData['name'] = $customer_data->name;
         $newData['user_id']      = auth()->id();
+        $newData['price']      = (int) round($validated['price'] * 100);
         $newData['invoice_uuid'] = $customer_data->invoice_uuid;
         $newData['version']      = $customer_data->version + 1;
         $newData['is_active']    = true;

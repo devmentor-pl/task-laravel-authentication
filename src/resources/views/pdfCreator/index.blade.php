@@ -125,6 +125,7 @@
                             <select class="form-select bg-light" name="vat">
                                 <option value="23">23%</option>
                                 <option value="8">8%</option>
+                                <option value="5">5%</option>
                                 <option value="0">0%</option>
                             </select>
                         </div>
@@ -166,7 +167,7 @@
                             <td>{{ $invoice->product_name }}</td>
                             <td>{{ $invoice->date_sold }}</td>
                             <td>{{ $invoice->date_delivered }}</td>
-                            <td class="fw-bold">{{ number_format($invoice->price, 2, ',', ' ') }} PLN</td>
+                            <td class="fw-bold">{{ number_format($invoice->price / 100, 2, ',', ' ') }} PLN</td>
                             <td><span class="badge bg-secondary">{{ $invoice->vat }}%</span></td>
                             <td class="text-end pe-4">
                                 <div class="btn-group shadow-sm" role="group">

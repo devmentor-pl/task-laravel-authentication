@@ -75,16 +75,19 @@
             </thead>
             <tbody>
                 @php
-                    $vatValue = $invoice->price * ($invoice->vat / 100);
-                    $totalBrutto = $invoice->price + $vatValue;
+                    $currencies = new \Money\Currencies\ISOCurrencies();
+                    $numberFormatter = new \NumberFormatter('pl_PL', \NumberFormatter::CURRENCY);
+                    $moneyFormatter = new \Money\Formatter\IntlMoneyFormatter($numberFormatter, $currencies);
+                    $spellout = new \NumberFormatter('pl', \NumberFormatter::SPELLOUT);
+                    $amountAsFloat = (float) ($brutto->getAmount() / 100)
                 @endphp
                 <tr>
                     <td>1</td>
                     <td>{{ $invoice->product_name }}</td>
-                    <td>{{ number_format($invoice->price, 2, ',', ' ') }} PLN</td>
+                    <td>{{ $moneyFormatter->format($netto) }}</td>
                     <td>{{ $invoice->vat }}%</td>
-                    <td>{{ number_format($vatValue, 2, ',', ' ') }} PLN</td>
-                    <td>{{ number_format($totalBrutto, 2, ',', ' ') }} PLN</td>
+                    <td>{{ $moneyFormatter->format($vatValue) }}</td>
+                    <td>{{ $moneyFormatter->format($brutto) }}</td>
                 </tr>
             </tbody>
         </table>
@@ -93,21 +96,21 @@
             <table class="summary-table">
                 <tr>
                     <td>Suma Netto:</td>
-                    <td style="text-align: right;">{{ number_format($invoice->price, 2, ',', ' ') }} PLN</td>
+                    <td style="text-align: right;">{{ $moneyFormatter->format($netto) }}</td>
                 </tr>
                 <tr>
-                    <td>Suma VAT ({{ $invoice->vat }}%):</td>
-                    <td style="text-align: right;">{{ number_format($vatValue, 2, ',', ' ') }} PLN</td>
+                    <td>Suma VAT ({{ $moneyFormatter->format($vatValue) }}%):</td>
+                    <td style="text-align: right;">{{ $moneyFormatter->format($vatValue) }}</td>
                 </tr>
                 <tr class="total-row">
                     <td>RAZEM:</td>
-                    <td style="text-align: right;">{{ number_format($totalBrutto, 2, ',', ' ') }} PLN</td>
+                    <td style="text-align: right;">{{ $moneyFormatter->format($brutto) }}</td>
                 </tr>
             </table>
         </div>
 
         <p style="margin-top: 20px;">
-            Słownie: <strong>{{ $totalBrutto }} PLN</strong> (możesz tu dodać helper do zamiany liczb na słowa)
+            Słownie: <strong>{{ $spellout->format($amountAsFloat) }}</strong>
         </p>
 
         <table class="signature-table">
